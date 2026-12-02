@@ -1,0 +1,14 @@
+{
+    "precision": 0.002367282522924546,
+    "recall": 0.30851063829787234,
+    "f1": 0.004698512137823023,
+    "average_precision": 0.002388928183861656,
+    "base_rate": 5.4107092902645994e-05,
+    "training_profiles": 27319.0,
+    "test_profiles": 5211886.0,
+    "test_redteam_profiles": 282.0,
+    "predicted_anomalies": 36751.0,
+    "split_timestamp": 147600.0,
+    "n_estimators": 200.0,
+    "contamination": 0.01
+}

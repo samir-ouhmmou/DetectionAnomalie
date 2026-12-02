@@ -1,0 +1,1219 @@
+\documentclass[12pt,a4paper]{report}
+
+% ===================== PACKAGES =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[left=2.5cm,right=2.5cm,top=2.7cm,bottom=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usetikzlibrary{calc,arrows.meta,positioning}
+
+% ===================== COULEURS =====================
+\definecolor{mainblue}{RGB}{21,76,140}
+\definecolor{midblue}{RGB}{52,120,190}
+\definecolor{lightblue}{RGB}{232,241,251}
+\definecolor{accentgreen}{RGB}{34,150,100}
+\definecolor{lightgreen}{RGB}{229,246,238}
+\definecolor{codebg}{RGB}{246,249,252}
+\definecolor{codekw}{RGB}{21,76,140}
+\definecolor{codecm}{RGB}{34,150,100}
+\definecolor{codestr}{RGB}{180,70,60}
+\definecolor{brownopen}{RGB}{166,123,91}
+
+% ===================== STYLE DES TITRES =====================
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{mainblue}}
+  {\Large\color{accentgreen}\textsc{\chaptertitlename}\ \thechapter}
+  {6pt}
+  {\Huge\color{mainblue}}
+  [\vspace{2pt}{\color{accentgreen}\titlerule[2pt]}]
+\titlespacing*{\chapter}{0pt}{-10pt}{25pt}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{mainblue}}
+  {\color{accentgreen}\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{mainblue}}
+  {\color{accentgreen}\thesubsection}{0.8em}{}
+
+% ===================== EN-TÊTES =====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{mainblue}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\color{accentgreen}Détection d'anomalies dans les logs}
+\fancyfoot[C]{\color{mainblue}\thepage}
+\renewcommand{\headrule}{\color{accentgreen}\hrule width\headwidth height 0.8pt}
+\setlength{\headheight}{15pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\color{mainblue}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+
+% ===================== LÉGENDES, LISTES, TABLES =====================
+\captionsetup{labelfont={bf,color=mainblue},font=small,labelsep=period}
+\setlist[itemize]{label=\textcolor{accentgreen}{\textbullet},itemsep=2pt}
+\setlist[enumerate]{label=\textcolor{accentgreen}{\bfseries\arabic*.},itemsep=2pt}
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\hd}[1]{\textcolor{white}{\bfseries #1}}
+
+% ===================== BOÎTES =====================
+\newtcolorbox{infobox}[1][]{
+  colback=lightgreen, colframe=accentgreen, coltitle=white,
+  fonttitle=\bfseries, title=#1, arc=2mm, boxrule=0.8pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{bluebox}[1][]{
+  colback=lightblue, colframe=mainblue, coltitle=white,
+  fonttitle=\bfseries, title=#1, arc=2mm, boxrule=0.8pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt}
+
+% ===================== CODE =====================
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  stringstyle=\color{codestr},
+  backgroundcolor=\color{codebg},
+  frame=leftline,
+  rulecolor=\color{accentgreen},
+  framesep=6pt,
+  xleftmargin=14pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  captionpos=b,
+  tabsize=2,
+  numbers=left,
+  numberstyle=\tiny\color{midblue},
+  numbersep=8pt
+}
+
+\begin{document}
+
+% ===================== PAGE DE GARDE =====================
+\begin{titlepage}
+\centering
+
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[brownopen] (current page.north west) rectangle
+    ([yshift=-1.4cm]current page.north east);
+  \fill[brownopen] ([yshift=0.25cm]current page.south west) rectangle
+    ([yshift=1.0cm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{1.2cm}
+
+% ===================== LOGOS =====================
+\noindent
+\begin{minipage}[t]{0.45\textwidth}
+    \raggedright
+    \IfFileExists{fso.png}{
+        \includegraphics[height=2.5cm]{fs.jpg}
+    }{}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+    \raggedleft
+    \IfFileExists{fso.png}{
+        \includegraphics[height=2.5cm]{fs.jpg}
+    }{}
+\end{minipage}
+
+\vspace{1.2cm}
+
+{\Large\bfseries\color{mainblue} Université Mohammed Premier -- Oujda}\\[0.3cm]
+{\normalsize\color{accentgreen} Faculté des Sciences d'Oujda}
+
+\vspace{1.8cm}
+
+{\Huge\bfseries\color{mainblue} Mini Projet}\\[0.4cm]
+{\color{accentgreen}\rule{6cm}{1.5pt}}\\[0.4cm]
+{\Large\bfseries\color{accentgreen} CyberSecurity et CEH}
+
+\vspace{1.8cm}
+
+\begin{tcolorbox}[colback=lightblue, colframe=mainblue, boxrule=1.2pt,
+  arc=3mm, width=0.88\textwidth, center, halign=center]
+  \vspace{0.2cm}
+  {\LARGE\bfseries\color{mainblue} Détection d'anomalies dans les logs}\\[0.2cm]
+  {\normalsize\color{accentgreen} Comparaison entre les datasets CERT et LANL}
+  \vspace{0.2cm}
+\end{tcolorbox}
+
+\vspace{2.2cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+  {\bfseries\color{mainblue} Réalisé par :}\\[3pt]
+  OUHMMOU Samir\\
+  MEZINE Athman
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \raggedleft
+  {\bfseries\color{mainblue} Encadré par :}\\[3pt]
+  Mme. Noura Ouerdi
+\end{minipage}
+
+\vfill
+
+{\normalsize\color{mainblue} Année Universitaire 2025--2026}
+
+\vspace{1.6cm}
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ===================== RÉSUMÉ =====================
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\markboth{Résumé}{Résumé}
+
+Ce projet propose un système expérimental de détection d'anomalies à partir des
+logs d'authentification du scénario CERT Insider Threat r3.1. Les données sont
+transformées en observations agrégées par couple \texttt{(utilisateur, jour)}.
+L'apprentissage porte sur trois détecteurs non supervisés : K-Means, une chaîne
+de Markov à 16 états et une Isolation Forest implémentée à la main pour CERT.
+
+Une seconde expérimentation utilise les journaux d'authentification LANL :
+K-Means et Markov sont évalués sur des événements échantillonnés, tandis que
+l'Isolation Forest travaille sur des profils utilisateur-heure. Sur les tests
+fournis, K-Means obtient le meilleur F1 (11,76\,\%), Markov détecte tous ses
+positifs mais génère 9277 fausses alertes, et l'Isolation Forest atteint
+30,85\,\% de rappel avec 36\,664 fausses alertes.
+
+Pour CERT, le découpage est strictement temporel : entraînement de janvier au
+3 juillet 2010, validation du 4 au 12 juillet, puis test du 13 juillet 2010 au
+16 mai 2011. La baseline personnelle et les modèles sont appris exclusivement
+sur l'ensemble d'entraînement. Le seuil de détection est fixé en maximisant le
+F1 sur la validation, puis appliqué au test sans modification.
+
+\begin{infobox}[Résultat principal]
+L'utilisateur malveillant est identifiable, mais la détection au niveau
+quotidien reste instable : seuls deux jours positifs sont présents dans les jeux
+de validation et de test. L'Isolation Forest détecte les deux jours positifs du
+test, mais génère 4294 fausses alertes et un F1 test quasi nul. Markov produit
+moins de fausses alertes (313) mais manque les deux attaques du test. K-Means
+obtient 1943 fausses alertes et manque aussi les deux attaques. L'accuracy est
+donc trompeuse sur ce déséquilibre extrême.
+
+Sur LANL, K-Means obtient le meilleur F1 (11,76\,\%) et la meilleure
+Average Precision (5,14\,\%) parmi les trois modèles. Markov retrouve les
+140 profils Red Team du test, mais déclenche 9277 fausses alertes.
+L'Isolation Forest détecte 87 des 282 profils Red Team et déclenche
+36\,664 fausses alertes. Les protocoles CERT et LANL étant différents, ces
+résultats ne permettent pas de déclarer un dataset intrinsèquement meilleur
+que l'autre.
+\end{infobox}
+
+% ===================== CHAPITRE 1 =====================
+\chapter{Présentation du projet}
+
+\section{Contexte}
+Les menaces internes sont particulièrement difficiles à détecter, car les
+attaquants disposent déjà de droits légitimes et peuvent imiter une partie des
+comportements habituels. Dans ce projet, l'objectif n'est pas d'identifier une
+attaque immédiatement par événement, mais de repérer les jours d'activité
+inhabituelle d'un utilisateur.
+
+L'étude porte sur deux jeux de données complémentaires : CERT Insider Threat
+r3.1, composé de journaux synthétiques d'activité interne, et LANL, dont cette
+expérience utilise les authentifications et les événements Red Team. Leurs
+structures et leurs unités d'observation sont décrites au
+chapitre~\ref{chap:datasets}.
+
+\section{Objectifs}
+\begin{itemize}
+\item Construire un jeu de données propre et reproductible.
+\item Extraire des variables comportementales utilisateur/jour.
+\item Comparer trois approches d'anomalie non supervisées.
+\item Comparer les résultats CERT et LANL en tenant compte des protocoles
+différents.
+\item Choisir un seuil sans mélanger les périodes.
+\item Évaluer les modèles sur une période future indépendante.
+\end{itemize}
+
+% ===================== CHAPITRE 2 =====================
+\chapter{Présentation des jeux de données}
+\label{chap:datasets}
+
+\section{CERT Insider Threat r3.1}
+
+CERT r3.1 est un jeu synthétique destiné à l'étude des menaces internes. Le
+fichier \texttt{logon.csv} rassemble 842\,109 événements concernant
+1000 utilisateurs et 953 postes, du 2 janvier 2010 au 16 mai 2011. Chaque
+ligne décrit une activité de connexion ou de déconnexion.
+Le fichier de labels \texttt{r3\_1-1.csv} comporte 35 activités malveillantes :
+12 de type \texttt{logon}, 20 de type \texttt{device} et 3 de type
+\texttt{http}. Le pipeline de ce rapport exploite les 12 labels \texttt{logon}
+retrouvés dans \texttt{logon.csv}. La description et les fichiers du dataset
+sont publiés par le Software Engineering Institute
+\cite{certDataset}.
+
+\subsection{Tâche de détection et labels}
+
+Une observation CERT correspond à un couple \texttt{(utilisateur, jour)}.
+Elle est positive si elle contient au moins un événement malveillant présent
+dans les labels. Le découpage comprend 3 jours positifs dans l'entraînement,
+2 en validation et 2 en test. Parmi les 204\,689 observations du test, la
+proportion de positifs est inférieure à 0,001\,\%.
+
+\section{LANL Cyber Security Events}
+
+Le dataset LANL regroupe plusieurs sources d'événements réseau et système.
+Pour l'expérience décrite ici, seuls \texttt{auth.txt.gz} et
+\texttt{redteam.txt.gz} sont utilisés. Les temps LANL sont des valeurs
+numériques à la seconde, dans une chronologie anonymisée. Le fichier
+\texttt{auth.txt.gz} contient les événements d'authentification ; le fichier
+\texttt{redteam.txt.gz} fournit les événements connus servant de labels
+positifs \cite{lanlDataset}.
+
+\begin{table}[H]
+\centering
+\caption{Fichiers utilisés et principaux champs}
+\rowcolors{2}{lightblue}{white}
+\begin{tabular}{p{2.7cm}p{3.1cm}p{9.4cm}}
+\toprule
+\rowcolor{mainblue}
+\hd{Jeu / fichier} & \hd{Rôle} & \hd{Champs ou contenu} \\
+\midrule
+CERT / \texttt{logon.csv} &
+Événements de connexion &
+\texttt{id} (identifiant), \texttt{date}, \texttt{user}, \texttt{pc} et
+\texttt{activity} (\texttt{Logon} ou \texttt{Logoff}). \\
+CERT / \texttt{r3\_1-1.csv} &
+Labels d'activité malveillante &
+35 labels de type \texttt{logon}, \texttt{device} ou \texttt{http} ;
+seuls les 12 labels \texttt{logon} sont exploités ici. \\
+LANL / \texttt{auth.txt.gz} &
+Événements d'authentification &
+\texttt{time}, \texttt{src\_user}, \texttt{dst\_user},
+\texttt{src\_computer}, \texttt{dst\_computer}, \texttt{auth\_type},
+\texttt{logon\_type}, \texttt{orientation} et \texttt{success}. \\
+LANL / \texttt{redteam.txt.gz} &
+Labels des événements Red Team &
+\texttt{time}, \texttt{src\_user}, \texttt{src\_computer} et
+\texttt{dst\_computer}. Ces champs permettent d'apparier un événement connu à
+\texttt{auth.txt.gz}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pour LANL, l'appariement exact des champs temps, utilisateur source et
+ordinateurs source/destination retrouve 702 événements parmi les 715 entrées
+Red Team du fichier. Les expériences Markov et K-Means conservent ces positifs
+appariés et sous-échantillonnent les événements normaux ; les observations sont
+à l'échelle de l'événement. Isolation Forest agrège plutôt les authentifications
+par profil utilisateur-heure. Ces choix sont détaillés dans le chapitre des
+résultats et dans la comparaison des protocoles.
+
+% ===================== CHAPITRE 3 =====================
+\chapter{Prétraitement des données}
+
+\section{Architecture du pipeline}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, rounded corners=3pt, draw=mainblue, fill=lightblue,
+    thick, minimum width=2.4cm, minimum height=1.1cm, align=center,
+    font=\footnotesize},
+  alt/.style={box, draw=accentgreen, fill=lightgreen},
+  arr/.style={-{Stealth[length=2.5mm]}, thick, color=accentgreen}]
+  \node[box] (a) {\texttt{logon.csv}\\ nettoyage};
+  \node[alt, right=0.45cm of a] (b) {\texttt{ingest.py}\\ ingestion};
+  \node[box, right=0.45cm of b] (c) {\texttt{features.py}\\ + baselines};
+  \node[alt, right=0.45cm of c] (d) {Entraînement\\ 3 modèles};
+  \node[box, right=0.45cm of d] (e) {\texttt{evaluate.py}\\ + graphiques};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+  \draw[arr] (c) -- (d);
+  \draw[arr] (d) -- (e);
+\end{tikzpicture}
+\caption{Chaîne générale de traitement.}
+\end{figure}
+
+Le fichier principal \texttt{run\_pipeline.py} orchestre les quatre fonctions
+essentielles : ingestion, extraction des variables, entraînement des modèles et
+évaluation.
+
+\begin{lstlisting}[caption={Orchestration principale du pipeline}]
+# 1-3. Ingestion, nettoyage, features
+logon, labels = load_logon(), load_labels()
+rep = integrity_report(logon, labels)
+feats = build_user_day(logon, labels)
+
+# 4. Decoupage temporel
+S = {s: feats[feats.split == s].reset_index(drop=True)
+     for s in ("train", "val", "test")}
+
+# 5. Entrainement sur TRAIN, seuil sur VALIDATION
+for m in models:
+    m.fit(S["train"])
+    sc = {s: m.score(d) for s, d in S.items()}
+    thr, f1_val = best_f1_threshold(
+        S["val"].is_attack.values, sc["val"])
+    for s, d in S.items():
+        results.append(evaluate(d, sc[s], thr, m.name, s, bad))
+\end{lstlisting}
+
+\section{Lecture et nettoyage}
+Le module \texttt{ingest.py} lit directement \texttt{logon.csv} ou extrait
+\texttt{logon.csv} depuis l'archive \texttt{r3.1.tar.bz2}. Les colonnes sont
+converties en types temporels, les événements sont triés, les lignes nulles sont
+supprimées et les doublons sont retirés selon l'identifiant.
+
+\begin{lstlisting}[caption={Lecture directe ou depuis l'archive, puis nettoyage}]
+df["date"] = pd.to_datetime(df["date"], format=DATE_FMT)
+n0 = len(df)
+df = df.drop_duplicates(subset="id")
+df = df.dropna()
+df = df.sort_values(["user", "date"]).reset_index(drop=True)
+\end{lstlisting}
+
+Le rapport d'intégrité confirme zéro valeur manquante, zéro doublon d'identifiant
+et zéro date invalide. Il compte 842~109 événements, 1000 utilisateurs et 953
+postes de travail. Tous les 12 événements \texttt{logon} libellés sont retrouvés
+avec les mêmes identifiants, utilisateurs, postes et dates.
+
+\section{Découpage temporel}
+Contrairement à un découpage aléatoire, les observations de validation et de
+test restent strictement postérieures à celles d'entraînement.
+
+\begin{lstlisting}[caption={Découpage temporel dans features.py}]
+f["split"] = np.where(f["day"] < TRAIN_END, "train",
+              np.where(f["day"] < VAL_END, "val", "test"))
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{Répartition des données}
+\rowcolors{2}{lightblue}{white}
+\begin{tabular}{lrrr}
+\toprule
+\rowcolor{mainblue}
+\hd{Split} & \hd{Période} & \hd{Observations} & \hd{Jours d'attaque} \\
+\midrule
+Train & 02/01/2010 -- 03/07/2010 & 130~420 & 3 \\
+Validation & 04/07/2010 -- 12/07/2010 & 5~062 & 2 \\
+Test & 13/07/2010 -- 16/05/2011 & 204~689 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Variables comportementales}
+Les observations sont agrégées par \texttt{user} et \texttt{day}. Les variables
+décrivent le nombre de connexions/déconnexions, les heures extrêmes, la durée
+active, le nombre de postes distincts et l'activité du week-end.
+
+\begin{lstlisting}[caption={Construction des variables quotidiennes}]
+g = d.groupby(["user", "day"])
+f = g.agg(
+    n_logon=("is_logon", "sum"),
+    n_logoff=("is_logoff", "sum"),
+    n_off_hours=("off", "sum"),
+    first_logon_hour=("h_logon", "min"),
+    last_logoff_hour=("h_logoff", "max"),
+    n_pc=("pc", "nunique"),
+).reset_index()
+f["span_hours"] = f["last_hour"] - f["first_hour"]
+f["is_weekend"] = (f["day"].dt.dayofweek >= 5).astype(int)
+\end{lstlisting}
+
+\section{Baseline personnelle et PC nouveau}
+Pour limiter les variations propres à chaque utilisateur, une baseline robuste
+est calculée sur les jours ouvrés de l'ensemble d'entraînement : médiane de la
+première connexion, médiane de la dernière déconnexion, médiane du nombre de
+connexions et MAD de l'heure initiale.
+
+\begin{lstlisting}[caption={Baseline personnelle robuste}]
+tr = f[(f["split"] == "train") & (f["is_weekend"] == 0)]
+
+def mad(x):
+    return 1.4826 * np.median(np.abs(x - np.median(x)))
+
+f["dev_first_logon"] = (
+    f["first_logon_hour"] - f["med_first"]).abs()
+f["z_first_logon"] = (
+    f["dev_first_logon"] /
+    f["mad_first"].fillna(1).clip(lower=0.25)).clip(upper=50)
+\end{lstlisting}
+
+\begin{bluebox}[Remarque méthodologique]
+Pour qu'un PC puisse être qualifié de nouveau, son premier jour est déterminé
+dans l'ensemble complet par utilisateur puis comparé au jour courant. Cette
+implémentation évite de calculer un ensemble de PC futur comme moyen
+d'entraînement, mais elle doit être distinguée de l'utilisation complète du
+jeu de test pour apprendre la baseline. Les baselines d'utilisateur sont
+calculées uniquement à partir du train.
+\end{bluebox}
+
+% ===================== CHAPITRE 4 =====================
+\chapter{Modèles proposés}
+
+\section{Normalisation}
+K-Means et Isolation Forest utilisent les 14 variables définies dans
+\texttt{config.py}. Elles sont standardisées à partir de la moyenne et de
+l'écart type du train.
+
+\begin{lstlisting}[caption={Standardisation sur le train}]
+class Scaler:
+    def fit(self, X):
+        self.mu = X.mean(axis=0)
+        sd = X.std(axis=0)
+        self.sd = np.where(sd == 0, 1.0, sd)
+        return self
+
+    def transform(self, X):
+        return (X - self.mu) / self.sd
+\end{lstlisting}
+
+\section{K-Means}
+K-Means partitionne les observations quotidiennes normalisées en huit groupes.
+Le score d'anomalie est la distance au plus proche des huit barycentres.
+Cette méthode de partitionnement est due à MacQueen
+\cite{macqueen1967}.
+
+\[
+s_{\text{KM}}(x)=\min_{c\in C}\|Z(x)-c\|_2
+\]
+
+\begin{lstlisting}[caption={Score d'anomalie par distance aux centroïdes}]
+def fit(self, train):
+    X = train[FEATURES].values.astype(float)
+    self.sc = Scaler().fit(X)
+    X = self.sc.transform(X)
+    self.model = KMeans(
+        n_clusters=min(self.n_clusters, len(X)),
+        random_state=SEED,
+        n_init=10,
+    ).fit(X)
+
+def score(self, df):
+    X = self.sc.transform(df[FEATURES].values.astype(float))
+    return self.model.transform(X).min(axis=1)
+\end{lstlisting}
+
+\section{Chaîne de Markov}
+Chaque événement est représenté par un état combinant quatre éléments :
+Logon/Logoff, tranche horaire, jour ouvré/week-end et activité. Les états sont
+au nombre de 16.
+
+\[
+P_u(s'|s)=\frac{N_u(s,s')+\alpha}
+{\sum_{s'}N_u(s,s')+\alpha\cdot16}
+\]
+
+La surprise d'une transition vaut $-\log P_u(s'|s)$. Le score d'une journée est
+la surprise maximale observée sur les transitions de cette journée.
+La modélisation probabiliste des transitions suit le principe des chaînes de
+Markov \cite{norris1997}.
+
+\begin{lstlisting}[caption={Modèle de Markov simplifié}]
+h = ev["date"].dt.hour.values
+bucket = np.select(
+    [h < 6, h < 12, h < 18], [0, 1, 2], default=3)
+act = (ev["activity"] == "Logoff").astype(int).values
+wk = (ev["date"].dt.dayofweek >= 5).astype(int).values
+return act * 8 + bucket * 2 + wk
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Calcul des probabilités et du score quotidien}]
+N = np.zeros((len(uid), N_STATES, N_STATES))
+np.add.at(N, (tr["uid"].values,
+              tr["prev"].astype(int).values,
+              tr["state"].values), 1)
+self.P = (N + alpha) / (
+    N.sum(axis=2, keepdims=True) + alpha * N_STATES)
+ev["surprise"] = -np.log(
+    self.P[ev["uid"].values,
+           ev["prev"].astype(int).values,
+           ev["state"].values])
+\end{lstlisting}
+
+\section{Isolation Forest manuelle}
+Le modèle construit 200 arbres. Chaque arbre reçoit 256 observations tirées
+sans remise, choisit aléatoirement une variable puis un seuil entre ses valeurs
+minimale et maximale. La profondeur moyenne du chemin mesure l'isolation.
+Cette famille de détecteurs a été introduite par Liu, Ting et Zhou
+\cite{liu2008}.
+
+\[
+s(x)=2^{-E[h(x)]/c(\psi)}
+\]
+
+Plus le score est proche de 1, plus l'observation est facile à isoler par des
+coupures aléatoires, et donc potentiellement anormale.
+
+\begin{lstlisting}[caption={Construction des arbres et score de la forêt}]
+rng = np.random.default_rng(SEED)
+self.c = float(c_factor(psi))
+for _ in range(self.n_trees):
+    sample = X[rng.choice(len(X), psi, replace=False)]
+    self.trees.append(IsolationTree(max_depth, rng).fit(sample))
+
+mean_h = np.mean(
+    [t.path_length(X) for t in self.trees], axis=0)
+return 2.0 ** (-mean_h / self.c)
+\end{lstlisting}
+
+% ===================== CHAPITRE 5 =====================
+\chapter{Choix du seuil et évaluation}
+
+\section{Sélection du seuil}
+Pour chaque split et chaque modèle, les scores sont calculés. Le seuil n'est
+choisi que sur la validation : tous les seuils possibles sont testés et celui
+produisant le F1 maximal est conservé.
+
+\begin{lstlisting}[caption={Recherche exhaustive du seuil maximisant le F1}]
+o = np.argsort(-s, kind="stable")
+ss, yy = s[o], y[o]
+tp = np.cumsum(yy)
+k = np.arange(1, len(yy) + 1)
+p, r = tp / k, tp / max(1, yy.sum())
+f1 = np.where(p + r > 0,
+              2 * p * r / np.maximum(p + r, 1e-12), 0)
+last_of_tie = np.r_[ss[1:] != ss[:-1], True]
+i = int(np.argmax(np.where(last_of_tie, f1, -1)))
+return float(ss[i]), float(f1[i])
+\end{lstlisting}
+
+\section{Métriques retenues}
+Les principales mesures sont :
+\[
+\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}
+\]
+\[
+\text{Précision}=\frac{TP}{TP+FP},
+\qquad
+\text{Rappel}=\frac{TP}{TP+FN}
+\]
+\[
+F_1=\frac{2PR}{P+R}
+\]
+
+La PR-AUC représente la moyenne des précisions aux rangs des éléments positifs.
+La ROC-AUC est obtenue par une statistique de rang de Mann-Whitney. Les métriques
+\texttt{precision@k} mesurent la proportion d'attaques parmi les $k$ jours aux
+scores les plus élevés. Les courbes ROC et précision-rappel sont complémentaires,
+notamment en présence de classes très déséquilibrées
+\cite{fawcett2006,davis2006}.
+
+\section{Résultats obtenus}
+
+\begin{table}[H]
+\centering
+\caption{Résultats sur l'ensemble de validation}
+\rowcolors{2}{lightblue}{white}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\rowcolor{mainblue}
+\hd{Modèle} & \hd{TN} & \hd{FP} & \hd{FN} & \hd{TP} & \hd{Accuracy} & \hd{Précision} & \hd{Rappel} & \hd{F1} & \hd{PR-AUC} & \hd{ROC-AUC} \\
+\midrule
+K-Means & 5013 & 47 & 0 & 2 & 99.07\% & 4.08\% & 100\% & 7.84\% & 3.20\% & 99.12\% \\
+Markov & 5052 & 8 & 1 & 1 & 99.82\% & 11.11\% & 50\% & 18.18\% & 10.85\% & 99.69\% \\
+Isolation Forest & 4942 & 118 & 0 & 2 & 97.67\% & 1.67\% & 100\% & 3.28\% & 1.64\% & 98.23\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Résultats sur l'ensemble de test}
+\rowcolors{2}{lightgreen}{white}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\rowcolor{accentgreen}
+\hd{Modèle} & \hd{TN} & \hd{FP} & \hd{FN} & \hd{TP} & \hd{Accuracy} & \hd{Précision} & \hd{Rappel} & \hd{F1} & \hd{PR-AUC} & \hd{ROC-AUC} \\
+\midrule
+K-Means & 202744 & 1943 & 2 & 0 & 99.05\% & 0 & 0 & 0 & 0.023\% & 95.75\% \\
+Markov & 204374 & 313 & 2 & 0 & 99.85\% & 0 & 0 & 0 & 0.141\% & 99.48\% \\
+Isolation Forest & 200393 & 4294 & 0 & 2 & 97.90\% & 0.046\% & 100\% & 0.093\% & 0.058\% & 98.78\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Seuils gelés après sélection sur la validation}
+\rowcolors{2}{lightblue}{white}
+\begin{tabular}{lrr}
+\toprule
+\rowcolor{mainblue}
+\hd{Modèle} & \hd{Seuil} & \hd{F1 validation} \\
+\midrule
+K-Means & 8.0572 & 7.84\% \\
+Markov & 5.6058 & 18.18\% \\
+Isolation Forest & 0.6171 & 3.28\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{results/confusion_matrices.png}
+\caption{Matrices de confusion pour les trois splits.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{results/pr_curves_test.png}
+\caption{Courbes précision-rappel sur l'ensemble de test.}
+\end{figure}
+
+\subsection{Expérimentation complémentaire sur LANL}
+
+K-Means et Markov utilisent un découpage aléatoire stratifié 80/20 avec
+\texttt{random\_state=42}. Pour ces deux modèles, le seuil est le
+99\textsuperscript{e} percentile des scores normaux du train. L'Isolation
+Forest LANL emploie, elle, un découpage chronologique distinct décrit plus bas.
+Ces protocoles différents doivent être pris en compte lors de la comparaison.
+
+\begin{lstlisting}[caption={Étiquetage et échantillonnage des événements LANL}]
+key = time.astype(str) + "|" + src_user + "|" + src_computer + "|" + dst_computer
+label = key.isin(redteam_keys).astype(int)
+keep = (label == 1) | (rng.random(len(chunk)) < normal_rate)
+train, test = train_test_split(
+    sample, test_size=0.20, random_state=42, stratify=sample.label)
+\end{lstlisting}
+
+Pour Markov, la probabilité d'une destination est estimée pour chaque couple
+utilisateur-machine source ; le score est la surprise de cette transition.
+K-Means transforme les fréquences catégorielles et quelques attributs
+d'authentification en variables normalisées, puis utilise la distance au
+centroïde le plus proche. Le nombre de clusters retenu est $k=6$, choisi par
+silhouette.
+
+\begin{lstlisting}[caption={Scores d'anomalie utilisés sur LANL}]
+p = (count(user, src, dst) + alpha) / (count(user, src) + alpha * (k + 1))
+score_markov = -log(p)
+score_kmeans = min(distance(features(event), centroid)
+                   for centroid in centroids)
+alert = score >= percentile(normal_train_scores, 99)
+\end{lstlisting}
+
+\subsubsection{Résultats de K-Means sur LANL}
+
+Pour K-Means, le taux de conservation des événements normaux est de 0,1\,\%.
+Le jeu d'évaluation contient 100\,762 événements, dont 140 événements Red Team.
+Le modèle retient six clusters (silhouette maximale parmi les valeurs testées)
+et attribue un score selon la distance au centroïde le plus proche. Avec le
+seuil fixé au 99\textsuperscript{e} percentile des scores normaux du train, il
+détecte 90 des 140 positifs et produit 1301 fausses alertes.
+
+\begin{table}[H]
+\centering
+\caption{Métriques de K-Means sur le test LANL}
+\rowcolors{2}{lightblue}{white}
+\begin{tabular}{lr}
+\toprule
+\rowcolor{mainblue}
+\hd{Mesure} & \hd{Résultat} \\
+\midrule
+Vrais négatifs / faux positifs & 99\,321 / 1\,301 \\
+Faux négatifs / vrais positifs & 50 / 90 \\
+Précision & 6,47\,\% \\
+Rappel & 64,29\,\% \\
+F1-score & 11,76\,\% \\
+Average Precision & 5,14\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{results/figures_kmeans/2_confusion.png}
+  \caption{Matrice de confusion}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{results/figures_kmeans/4_pr.png}
+  \caption{Courbe précision-rappel}
+\end{subfigure}
+\caption{Résultats de K-Means sur l'échantillon de test LANL.}
+\end{figure}
+
+\subsubsection{Résultats de Markov sur LANL}
+
+Le modèle Markov conserve 0,03\,\% des événements normaux échantillonnés. Son
+jeu de test contient 30\,393 événements, dont 140 positifs. Il estime la
+probabilité d'une destination à partir du couple utilisateur-machine source,
+puis utilise la surprise $-\log(p)$ comme score d'anomalie. Au seuil retenu,
+il retrouve les 140 événements Red Team (rappel de 100\,\%), mais génère
+9277 fausses alertes, ce qui réduit sa précision à 1,49\,\%.
+
+\begin{table}[H]
+\centering
+\caption{Métriques de Markov sur le test LANL}
+\rowcolors{2}{lightgreen}{white}
+\begin{tabular}{lr}
+\toprule
+\rowcolor{accentgreen}
+\hd{Mesure} & \hd{Résultat} \\
+\midrule
+Vrais négatifs / faux positifs & 20\,976 / 9\,277 \\
+Faux négatifs / vrais positifs & 0 / 140 \\
+Précision & 1,49\,\% \\
+Rappel & 100\,\% \\
+F1-score & 2,93\,\% \\
+Average Precision & 1,60\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{results/figures_markov/1_matrice_confusion.png}
+  \caption{Matrice de confusion}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{results/figures_markov/3_precision_recall.png}
+  \caption{Courbe précision-rappel}
+\end{subfigure}
+\caption{Résultats de Markov sur l'échantillon de test LANL.}
+\end{figure}
+
+\subsubsection{Résultats d'Isolation Forest sur LANL}
+
+Ce notebook agrège les authentifications en profils
+\texttt{(utilisateur, heure)}. Les comptes machine source sont exclus. Chaque
+profil est décrit par dix variables : nombre d'événements, nombres de machines
+source et destination et d'utilisateurs destination distincts, diversité des
+types d'authentification et de connexion, nombre et ratio d'échecs, ratio de
+connexions \texttt{LogOn}, et ratio machines destination par événement. Un
+profil est étiqueté Red Team si un événement de l'utilisateur correspondant
+est présent dans cette heure.
+
+\begin{lstlisting}[language=SQL,caption={Extrait SQL des variables LANL par utilisateur et par heure}]
+SELECT src_user AS username,
+       (time // 3600) * 3600 AS window_start,
+       COUNT(*) AS n_events,
+       COUNT(DISTINCT dst_computer) AS n_dst_computers,
+       COUNT(DISTINCT src_computer) AS n_src_computers,
+       COUNT(DISTINCT dst_user) AS n_dst_users,
+       COUNT(DISTINCT auth_type) AS n_auth_types,
+       COUNT(DISTINCT logon_type) AS n_logon_types,
+       SUM((success = 'Fail')::INT) AS n_fail,
+       AVG((success = 'Fail')::INT) AS fail_ratio,
+       AVG((orientation = 'LogOn')::INT) AS logon_ratio,
+       COUNT(DISTINCT dst_computer) * 1.0 / COUNT(*) AS dst_per_event
+FROM read_csv(AUTH_PATH, ...)
+WHERE src_user NOT LIKE '%$@%'
+GROUP BY 1, 2
+\end{lstlisting}
+
+Dans le notebook, \texttt{AUTH\_PATH} pointe vers \texttt{auth.txt.gz} ;
+les options détaillées de lecture CSV sont omises dans cet extrait.
+
+La séparation temporelle est placée à l'heure du premier profil Red Team.
+L'entraînement utilise uniquement les profils normaux antérieurs à cette
+limite ; les profils ultérieurs constituent le test. Le notebook demande un
+échantillon d'entraînement maximal de 500\,000 profils et enregistre
+27\,319 profils effectivement utilisés. Une incohérence reste à vérifier :
+le résumé du split affiche 297\,330 profils dans TRAIN, alors que le compteur
+d'entraînement indique 27\,319 pour les mêmes critères temporels et de label.
+Les métriques ci-dessous reprennent les sorties enregistrées du modèle.
+Le test contient 5\,211\,886 profils, dont 282 positifs.
+
+\begin{lstlisting}[caption={Entraînement et seuil d'Isolation Forest LANL}]
+model = IsolationForest(n_estimators=200, contamination=0.01,
+                        random_state=42, n_jobs=-1).fit(train_profiles)
+threshold = np.quantile(
+    -model.decision_function(train_profiles), 0.99)
+scores = -model.decision_function(test_profiles)
+predictions = (scores >= threshold).astype(int)
+\end{lstlisting}
+
+Le seuil est fixé au 99\textsuperscript{e} percentile des scores
+d'entraînement normaux. Sur ce test très déséquilibré (282 profils positifs
+sur plus de 5,2 millions), le modèle détecte 87 positifs, en manque 195 et
+produit 36\,664 fausses alertes.
+
+\begin{table}[H]
+\centering
+\caption{Métriques d'Isolation Forest sur le test LANL}
+\rowcolors{2}{lightblue}{white}
+\begin{tabular}{lr}
+\toprule
+\rowcolor{mainblue}
+\hd{Mesure} & \hd{Résultat} \\
+\midrule
+Vrais négatifs / faux positifs & 5\,174\,940 / 36\,664 \\
+Faux négatifs / vrais positifs & 195 / 87 \\
+Précision & 0,237\,\% \\
+Rappel & 30,85\,\% \\
+F1-score & 0,470\,\% \\
+Average Precision & 0,239\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{results/results_iforest/1_confusion.png}
+  \caption{Matrice de confusion}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{results/results_iforest/2_pr.png}
+  \caption{Courbe précision-rappel}
+\end{subfigure}
+\caption{Performances d'Isolation Forest sur le test LANL.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{results/results_iforest/3_scores.png}
+  \caption{Distribution des scores}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{results/results_iforest/4_metriques.png}
+  \caption{Synthèse des métriques}
+\end{subfigure}
+\caption{Compléments graphiques d'Isolation Forest sur LANL.}
+\end{figure}
+
+Les tests LANL de K-Means et Markov contiennent chacun 140 positifs, avec des
+tailles et des taux d'échantillonnage des normaux différents. Le test
+d'Isolation Forest suit au contraire un découpage temporel et une unité
+d'observation par utilisateur-heure, avec 282 profils positifs. Les nombres
+d'alertes et les précisions sont donc à interpréter selon le protocole et la
+prévalence de chaque test.
+
+\section{Interprétation}
+Markov est le plus sélectif sur le test : il limite les fausses alertes à 313,
+contre 1943 pour K-Means et 4294 pour Isolation Forest. L'Isolation Forest
+détecte les deux jours positifs du test, mais cette détection est noyée dans
+de nombreux faux positifs. K-Means et Markov passent entièrement à côté des
+deux attaques avec le seuil retenu sur la validation.
+
+\begin{infobox}[À retenir]
+Ces résultats sont cohérents avec la faible taille des positifs : deux jours
+en validation et deux jours en test rendent un seuil très sensible à quelques
+observations. Le classement peut rester utile puisque certaines ROC-AUC dépassent
+95~\%, mais la classification binaire finale reste médiocre.
+\end{infobox}
+
+% ===================== CHAPITRE 6 =====================
+\chapter{Comparaison des jeux de données et des modèles}
+
+\section{Protocoles d'évaluation}
+
+Les expériences n'utilisent ni la même unité ni le même découpage. CERT
+transforme 842\,109 événements en observations
+\texttt{(utilisateur, jour)} et utilise un découpage chronologique ; son test
+compte 204\,689 observations, dont seulement deux jours positifs. Pour LANL,
+504 millions de lignes ont été parcourues et 702 événements Red Team appariés.
+K-Means et Markov conservent des fractions différentes des événements normaux
+(0,1\,\% et 0,03\,\%) et utilisent un découpage aléatoire stratifié. Leurs
+tests contiennent respectivement 100\,762 et 30\,393 événements, avec 140
+positifs chacun. L'Isolation Forest LANL regroupe les événements en profils
+\texttt{(utilisateur, heure)} et adopte une séparation chronologique : son test
+compte 5\,211\,886 profils, dont 282 positifs.
+
+Les modèles Markov ne sont pas strictement identiques entre les expériences :
+sur CERT, le modèle évalue des transitions entre états comportementaux
+quotidiens ; sur LANL, il estime la fréquence d'une destination par couple
+utilisateur-machine source. K-Means utilise également des représentations
+adaptées à chaque jeu de données. Le tableau compare donc les performances
+obtenues dans chaque expérience, pas un benchmark contrôlé à données égales.
+
+\section{Comparaison des résultats}
+
+\begin{table}[H]
+\centering
+\caption{Performances sur les jeux de test CERT et LANL}
+\rowcolors{2}{lightblue}{white}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+\rowcolor{mainblue}
+\hd{Jeu / modèle} & \hd{Test (N)} & \hd{Positifs / TP} & \hd{FP} & \hd{Précision} &
+\hd{Rappel} & \hd{F1} & \hd{PR-AUC} \\
+\midrule
+CERT -- K-Means & 204\,689 & 2 / 0 & 1\,943 & 0\,\% & 0\,\% & 0\,\% & 0,023\,\% \\
+CERT -- Markov & 204\,689 & 2 / 0 & 313 & 0\,\% & 0\,\% & 0\,\% & 0,141\,\% \\
+CERT -- Isolation Forest & 204\,689 & 2 / 2 & 4\,294 & 0,046\,\% & 100\,\% & 0,093\,\% & 0,058\,\% \\
+LANL -- K-Means & 100\,762 & 140 / 90 & 1\,301 & 6,47\,\% & 64,29\,\% & 11,76\,\% & 5,14\,\% \\
+LANL -- Markov & 30\,393 & 140 / 140 & 9\,277 & 1,49\,\% & 100\,\% & 2,93\,\% & 1,60\,\% \\
+LANL -- Isolation Forest & 5\,211\,886 & 282 / 87 & 36\,664 & 0,237\,\% & 30,85\,\% & 0,470\,\% & 0,239\,\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent
+\textit{FP} : faux positifs ; \textit{TP} : vrais positifs ; PR-AUC :
+aire sous la courbe précision-rappel. Les unités d'observation et les tailles
+de test diffèrent entre modèles et datasets.
+
+\section{Interprétation}
+
+Sur LANL, K-Means présente le meilleur compromis mesuré par le F1 (11,76\,\%)
+et la PR-AUC (5,14\,\%). Markov détecte les 140 positifs de son test, mais ses
+9277 fausses alertes font tomber sa précision à 1,49\,\%. L'Isolation Forest
+détecte 87 des 282 profils Red Team (rappel de 30,85\,\%) ; son test est
+beaucoup plus grand et compte 36\,664 fausses alertes. Elle n'obtient qu'un
+F1 de 0,470\,\% et une PR-AUC de 0,239\,\%.
+
+Sur CERT, l'Isolation Forest est le seul des trois modèles à détecter les deux
+jours positifs au seuil fixé, mais au prix de 4294 faux positifs. K-Means et
+Markov ne détectent aucun jour positif au seuil choisi. Markov conserve la
+meilleure PR-AUC de CERT (0,141\,\%), ce qui indique un classement des scores
+plus informatif que celui des deux autres modèles, sans pour autant donner une
+décision positive au seuil retenu.
+
+Les valeurs LANL ne démontrent pas que ce dataset est « plus facile » ou que
+ses modèles sont directement meilleurs : l'échantillonnage des normaux, la
+prévalence des attaques, l'unité d'observation et le découpage changent en même
+temps. En particulier, la précision, le F1 et la PR-AUC dépendent de la
+prévalence. Une comparaison équitable nécessiterait le même protocole de
+prétraitement, un échantillonnage identique et un test indépendant de même
+nature pour les deux jeux de données.
+
+% ===================== CHAPITRE 7 =====================
+\chapter{Validation technique}
+
+\section{Tests de cohérence}
+Le fichier \texttt{tests\_sanity.py} compare les métriques écrites à la main avec
+scikit-learn sur des données aléatoires. Il vérifie également que la
+longueur moyenne normalisée de l'Isolation Forest est proche de 10.24 pour
+$n=256$ et que K-Means attribue un score supérieur à une observation volontairement
+extrême.
+
+\begin{lstlisting}[caption={Vérification des métriques}]
+print("PR-AUC notre/sklearn:",
+      average_precision(y, s),
+      average_precision_score(y, s))
+print("ROC-AUC notre/sklearn:",
+      roc_auc(y, s),
+      roc_auc_score(y, s))
+print("confusion identique:",
+      [tn, fp, fn, tp] ==
+      list(confusion_matrix(y, pred).ravel()))
+\end{lstlisting}
+
+\section{Qualité des données}
+Le rapport \texttt{data\_quality\_report.txt} confirme :
+\begin{itemize}
+\item 842~109 lignes de logs ;
+\item 1000 utilisateurs ;
+\item 953 postes distincts ;
+\item 466~978 connexions et 375~131 déconnexions ;
+\item aucun utilisateur malveillant absent des logs ;
+\item une période complète de 2010-01-02 à 2011-05-16 ;
+\item une seule identité malveillante : \texttt{CSF0929}.
+\end{itemize}
+
+% ===================== CHAPITRE 8 =====================
+\chapter{Analyse critique et limites}
+
+\section{Limites statistiques}
+\begin{enumerate}
+\item Deux seuls jours positifs dans chacun des jeux de validation et de test
+rendent la précision, le rappel et le F1 très instables.
+\item La sélection du seuil sur deux exemples de validation peut surapprendre
+ces quelques cas.
+\item L'accuracy peut être supérieure à 99~\% sans détecter aucune attaque.
+\item Les étiquettes disponibles permettent surtout l'évaluation du scénario
+\texttt{logon} ; les labels \texttt{device} et \texttt{http} ne sont pas utilisés.
+\item Le jeu est synthétique et ne garantit pas les performances sur des
+systèmes réels.
+\end{enumerate}
+
+\section{Limites méthodologiques}
+Certaines variables agrégées peuvent perdre des séquences fines. Les heures
+étendues ne sont pas réparties uniformément, et le modèle ignore les
+interactions entre différents utilisateurs. La chaîne de Markov connaît
+uniquement les transitions observées sur le train et attribue une surprise
+élevée aux transitions rares présentes dans le test.
+
+\section{Améliorations possibles}
+\begin{itemize}
+\item Ajouter \texttt{device.csv} et \texttt{http.csv} pour compléter le
+scénario de menace.
+\item Utiliser une validation glissante par blocs temporels.
+\item Enrichir les variables avec les sessions complètes Logon/Logoff.
+\item Ajouter des modèles supervisés ou semi-supervisés dès que suffisamment
+d'exemples positifs, avec plusieurs insiders, sont disponibles.
+\item Séparer explicitement les tests par utilisateur afin d'évaluer la
+généralisation à de nouveaux attaquants.
+\item Suivre les performances par taux d'alerte et coût attendu plutôt que par
+accuracy seule.
+\item Tester plusieurs seuils selon un budget maximal de fausses alertes.
+\end{itemize}
+
+% ===================== CHAPITRE 9 : CONCLUSION =====================
+\chapter{Conclusion}
+
+Ce projet présente une chaîne expérimentale allant des données CERT et LANL à
+l'évaluation de plusieurs méthodes non supervisées. Il organise le
+prétraitement, le découpage et l'évaluation, et produit des tableaux et des
+graphiques de résultats.
+
+Sur CERT, Isolation Forest détecte les deux jours positifs du test, mais
+produit 4294 faux positifs ; Markov en produit moins (313), mais manque ces
+deux jours. Sur LANL, K-Means obtient le meilleur F1 des trois modèles
+(11,76\,\%), Markov détecte tous les positifs au prix de nombreuses alertes,
+et Isolation Forest obtient 30,85\,\% de rappel avec 36\,664 faux positifs.
+Les protocoles différents ne permettent pas de classer les datasets comme
+intrinsèquement meilleurs l'un que l'autre ni de désigner un vainqueur
+universel.
+
+\begin{infobox}[Enseignement principal]
+Dans un système de sécurité, les métriques doivent être interprétées en tenant
+compte du déséquilibre des classes, du nombre limité d'attaques observées, des
+attaques manquées et du coût des fausses alertes. L'accuracy seule ne suffit pas.
+\end{infobox}
+
+% ===================== ANNEXES =====================
+\appendix
+\chapter{Structure du dépôt}
+
+\begin{lstlisting}[caption={Organisation des fichiers principaux}]
+DetectionAnomalie/
+|-- run_pipeline.py
+|-- tests_sanity.py
+|-- requirements.txt
+|-- notebooks/
+|   |-- markov_isolation.ipynb
+|   `-- iforest.ipynb
+|-- src/
+|   |-- config.py
+|   |-- ingest.py
+|   |-- features.py
+|   |-- evaluate.py
+|   |-- visualize.py
+|   `-- models/
+|       |-- kmeans.py
+|       |-- markov.py
+|       `-- iforest.py
+|-- data/
+|   |-- r3.1.tar.bz2
+|   |-- labels/r3_1-1.csv
+|   `-- processed/user_day_features.csv
+`-- results/
+    |-- metrics_all_splits.csv
+    |-- split_summary.csv
+    |-- confusion_matrices.png
+    |-- pr_curves_test.png
+    |-- kmeans_results_LANL.zip
+    |-- markov_results_LANL.zip
+    |-- iforest_lanl.zip
+    |-- figures_kmeans/
+    |   |-- 2_confusion.png
+    |   `-- 4_pr.png
+    |-- figures_markov/
+    |   |-- 1_matrice_confusion.png
+    |   `-- 3_precision_recall.png
+    |-- results_iforest/
+    |   |-- 1_confusion.png
+    |   |-- 2_pr.png
+    |   |-- 3_scores.png
+    |   `-- 4_metriques.png
+    `-- models/*.pkl
+\end{lstlisting}
+
+\chapter{Installation et exécution}
+
+\section{Entraînement sur Google Colab}
+
+L'entraînement des modèles présentés dans ce rapport a été réalisé sur Google
+Colab. Les notebooks accèdent aux fichiers LANL compressés depuis Google Drive
+et y produisent les résultats et figures ensuite intégrés au dossier
+\texttt{results/}.
+
+\begin{lstlisting}[language=bash,caption={Environnement et commandes}]
+pip install -r requirements.txt
+python tests_sanity.py
+python run_pipeline.py
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Dépendances principales}]
+pandas
+numpy
+scikit-learn
+matplotlib
+\end{lstlisting}
+
+\renewcommand{\bibname}{Bibliographie}
+\begin{thebibliography}{9}
+
+\bibitem{certDataset}
+Software Engineering Institute.
+\emph{Insider Threat Test Dataset}.
+Carnegie Mellon University, 2016.
+DOI: \href{https://doi.org/10.1184/R1/12841247.v1}
+{10.1184/R1/12841247.v1}.
+
+\bibitem{lanlDataset}
+Los Alamos National Laboratory.
+\emph{Comprehensive, Multi-Source Cyber-Security Events}.
+Description du jeu de données Cyber 1.
+\url{https://csr.lanl.gov/data/cyber1/}.
+
+\bibitem{macqueen1967}
+J. MacQueen.
+Some methods for classification and analysis of multivariate observations.
+In \emph{Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics
+and Probability}, volume 1, pages 281--297, 1967.
+
+\bibitem{norris1997}
+J. R. Norris.
+\emph{Markov Chains}.
+Cambridge University Press, 1997.
+
+\bibitem{liu2008}
+F. T. Liu, K. M. Ting, and Z.-H. Zhou.
+Isolation Forest.
+In \emph{Proceedings of the 2008 Eighth IEEE International Conference on Data
+Mining}, pages 413--422, 2008.
+DOI: \href{https://doi.org/10.1109/ICDM.2008.17}{10.1109/ICDM.2008.17}.
+
+\bibitem{fawcett2006}
+T. Fawcett.
+An introduction to ROC analysis.
+\emph{Pattern Recognition Letters}, 27(8):861--874, 2006.
+DOI: \href{https://doi.org/10.1016/j.patrec.2005.10.010}
+{10.1016/j.patrec.2005.10.010}.
+
+\bibitem{davis2006}
+J. Davis and M. Goadrich.
+The relationship between Precision-Recall and ROC curves.
+In \emph{Proceedings of the 23rd International Conference on Machine Learning},
+pages 233--240, 2006.
+DOI: \href{https://doi.org/10.1145/1143844.1143874}
+{10.1145/1143844.1143874}.
+
+\end{thebibliography}
+
+\end{document}
